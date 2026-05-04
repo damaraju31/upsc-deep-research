@@ -1,0 +1,55 @@
+# Core LLM, agent, and workflow libraries
+langgraph
+langgraph-cli[inmem]
+langchain-community
+langchain-openai
+langchain-anthropic
+langchain-google-genai
+langchain-mcp-adapters
+langchain-deepseek
+langchain-tavily
+langchain-groq
+langsmith
+
+# Multi-agent framework dependencies
+agno
+
+# Search APIs and scientific data
+openai
+tavily-python
+arxiv
+pymupdf
+xmltodict
+linkup-sdk
+duckduckgo-search
+exa-py
+requests
+httpx
+beautifulsoup4
+markdownify
+
+# Database and vector storage
+psycopg[binary]
+pgvector
+sqlalchemy
+
+# Async and utility
+aiohttp
+python-dotenv
+
+# Data validation and typing
+pydantic
+dataclasses; python_version < "3.7"
+
+# Jupyter/IPython (for notebooks)
+ipython
+
+# Test and CLI output
+pytest
+rich
+
+# Optional/Dev tools (uncomment if needed)
+# mypy
+# ruff
+
+trafilatura

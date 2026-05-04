@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""
+Environment Setup Helper for Deep Research Project
+
+This script helps you set up your environment variables interactively.
+It will create or update your .env file with the necessary API keys and configuration.
+"""
+
+import sys
+from pathlib import Path
+from getpass import getpass
+
+def print_banner():
+    """Print a welcome banner"""
+    print("🚀 Deep Research Environment Setup")
+    print("=" * 50)
+    print()
+    print("This script will help you configure your environment variables.")
+    print("Your API keys will be saved securely in a .env file.")
+    print()
+
+def get_user_input(prompt, default=None, required=True, secret=False):
+    """Get user input with optional default and validation"""
+    if default:
+        display_prompt = f"{prompt} (default: {default}): "
+    else:
+        display_prompt = f"{prompt}: "
+    
+    if secret:
+        value = getpass(display_prompt)
+    else:
+        value = input(display_prompt).strip()
+    
+    if not value and default:
+        return default
+    
+    if required and not value:
+        print("❌ This field is required!")
+        return get_user_input(prompt, default, required, secret)
+    
+    return value
+
+def setup_required_keys():
+    """Set up required API keys"""
+    print("📋 Required API Keys")
+    print("-" * 20)
+    
+    env_vars = {}
+    
+    # OpenAI API Key
+    print("\n1. OpenAI API Key (Required for LLM operations)")
+    print("   Get it from: https://platform.openai.com/api-keys")
+    openai_key = get_user_input("Enter your OpenAI API key", secret=True)
+    if openai_key:
+        env_vars["OPENAI_API_KEY"] = openai_key
+    
+    # LangSmith API Key
+    print("\n2. LangSmith API Key (Required for tracing)")
+    print("   Get it from: https://smith.langchain.com/")
+    langsmith_key = get_user_input("Enter your LangSmith API key", secret=True)
+    if langsmith_key:
+        env_vars["LANGSMITH_API_KEY"] = langsmith_key
+    
+    # Google API Key
+    print("\n3. Google API Key (Required for Gemini models)")
+    print("   Get it from: https://aistudio.google.com/app/apikey")
+    google_key = get_user_input("Enter your Google API key", secret=True)
+    if google_key:
+        env_vars["GOOGLE_API_KEY"] = google_key
+    
+    return env_vars
+
+def setup_search_apis():
+    """Set up search API keys"""
+    print("\n\n🔍 Search API Keys (Choose at least one)")
+    print("-" * 40)
+    
+    env_vars = {}
+    
+    # Tavily (Recommended)
+    print("\n1. Tavily Search API (Recommended)")
+    print("   Get it from: https://tavily.com/")
+    use_tavily = input("Do you want to set up Tavily? (y/N): ").lower().startswith('y')
+    if use_tavily:
+        tavily_key = get_user_input("Enter your Tavily API key", secret=True)
+        if tavily_key:
+            env_vars["TAVILY_API_KEY"] = tavily_key
+    
+    # Perplexity
+    print("\n2. Perplexity API")
+    print("   Get it from: https://perplexity.ai/")
+    use_perplexity = input("Do you want to set up Perplexity? (y/N): ").lower().startswith('y')
+    if use_perplexity:
+        perplexity_key = get_user_input("Enter your Perplexity API key", secret=True)
+        if perplexity_key:
+            env_vars["PERPLEXITY_API_KEY"] = perplexity_key
+    
+    # Exa
+    print("\n3. Exa Search API")
+    print("   Get it from: https://exa.ai/")
+    use_exa = input("Do you want to set up Exa? (y/N): ").lower().startswith('y')
+    if use_exa:
+        exa_key = get_user_input("Enter your Exa API key", secret=True)
+        if exa_key:
+            env_vars["EXA_API_KEY"] = exa_key
+    
+    return env_vars
+
+def setup_langsmith_config():
+    """Set up LangSmith configuration"""
+    print("\n\n📊 LangSmith Configuration")
+    print("-" * 30)
+    
+    env_vars = {}
+    
+    # Project name
+    project_name = get_user_input(
+        "LangSmith project name", 
+        default="deepresearch-dev", 
+        required=False
+    )
+    if project_name:
+        env_vars["LANGSMITH_PROJECT"] = project_name
+    
+    # Always enable tracing
+    env_vars["LANGCHAIN_TRACING_V2"] = "true"
+    
+    return env_vars
+
+def read_existing_env():
+    """Read existing .env file if it exists"""
+    env_file = Path(".env")
+    existing_vars = {}
+    
+    if env_file.exists():
+        with open(env_file, 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line and not line.startswith('#') and '=' in line:
+                    key, value = line.split('=', 1)
+                    existing_vars[key] = value
+    
+    return existing_vars
+
+def write_env_file(env_vars):
+    """Write environment variables to .env file"""
+    env_file = Path(".env")
+    
+    # Read existing variables
+    existing_vars = read_existing_env()
+    
+    # Merge with new variables
+    existing_vars.update(env_vars)
+    
+    # Write to file
+    with open(env_file, 'w') as f:
+        f.write("# Deep Research Environment Variables\n")
+        f.write("# Generated by setup_env.py\n\n")
+        
+        # Required keys
+        f.write("# Required API Keys\n")
+        for key in ["OPENAI_API_KEY", "LANGSMITH_API_KEY", "GOOGLE_API_KEY"]:
+            if key in existing_vars:
+                f.write(f"{key}={existing_vars[key]}\n")
+        f.write("\n")
+        
+        # Search APIs
+        f.write("# Search API Keys\n")
+        for key in ["TAVILY_API_KEY", "PERPLEXITY_API_KEY", "EXA_API_KEY"]:
+            if key in existing_vars:
+                f.write(f"{key}={existing_vars[key]}\n")
+        f.write("\n")
+        
+        # LangSmith config
+        f.write("# LangSmith Configuration\n")
+        for key in ["LANGCHAIN_TRACING_V2", "LANGSMITH_PROJECT"]:
+            if key in existing_vars:
+                f.write(f"{key}={existing_vars[key]}\n")
+        f.write("\n")
+        
+        # Other variables
+        f.write("# Other Configuration\n")
+        for key, value in existing_vars.items():
+            if key not in ["OPENAI_API_KEY", "LANGSMITH_API_KEY", "TAVILY_API_KEY", 
+                          "PERPLEXITY_API_KEY", "EXA_API_KEY", "LANGCHAIN_TRACING_V2", 
+                          "LANGSMITH_PROJECT"]:
+                f.write(f"{key}={value}\n")
+
+def main():
+    """Main setup function"""
+    print_banner()
+    
+    # Check if .env.example exists
+    if not Path(".env.example").exists():
+        print("❌ .env.example file not found!")
+        print("Please run this script from the project root directory.")
+        sys.exit(1)
+    
+    # Collect environment variables
+    all_env_vars = {}
+    
+    # Required keys
+    required_vars = setup_required_keys()
+    all_env_vars.update(required_vars)
+    
+    # Search APIs
+    search_vars = setup_search_apis()
+    all_env_vars.update(search_vars)
+    
+    # LangSmith config
+    langsmith_vars = setup_langsmith_config()
+    all_env_vars.update(langsmith_vars)
+    
+    # Write to .env file
+    print("\n\n💾 Saving configuration...")
+    write_env_file(all_env_vars)
+    
+    print("✅ Environment setup complete!")
+    print()
+    print("📁 Your configuration has been saved to .env")
+    print("🔒 This file is already in .gitignore for security")
+    print()
+    print("🚀 You can now run the deep research pipeline:")
+    print("   python run_deep_research.py \"<your topic>\"")
+    print()
+    print("📊 LangSmith tracing is enabled. Check your traces at:")
+    print("   https://smith.langchain.com/")
+
+if __name__ == "__main__":
+    main() 

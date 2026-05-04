@@ -1,0 +1,153 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "upsc-platform"
+version = "1.0.0"
+description = "AI-powered UPSC preparation platform with multi-agent research capabilities"
+readme = "README.md"
+requires-python = ">=3.9"
+license = {file = "LICENSE"}
+authors = [
+    {name = "UPSC Platform Team"}
+]
+keywords = ["upsc", "ai", "education", "civil-services", "exam-preparation", "topic-extraction", "multi-agent"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Education",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Education",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+dependencies = [
+    # Core LangChain and workflow dependencies
+    "langchain-core>=0.3.0",
+    "langchain-anthropic>=0.2.0",
+    "langchain-community>=0.3.0",
+    "langchain-openai>=0.2.0",  # required by init_chat_model("openai:...") at runtime
+    "langchain-text-splitters>=0.3.0",
+    "langchain-mcp-adapters>=0.1.0",
+    "langchain>=0.3.0",
+    "langsmith>=0.1.0",
+
+    # Multi-agent framework
+    "langgraph>=0.2.0",
+    "agno>=2.6,<3",
+
+    # Database and vector storage (runtime deps required by agno PgVector)
+    "psycopg[binary]>=3.0.0",
+    "pgvector>=0.2.0",
+    "sqlalchemy>=2.0.0",
+
+    # Web scraping and content processing
+    "trafilatura>=1.6.0",
+    "beautifulsoup4>=4.12.0",
+    "markdownify>=0.11.6",
+    "requests>=2.31.0",
+    "aiohttp>=3.9.0",
+    "httpx>=0.25.0",
+    "pypdfium2>=4.0.0",
+    "Pillow>=10.0.0",
+    "tqdm>=4.65.0",
+
+    # Search and research APIs
+    "tavily-python>=0.3.0",
+    "exa-py>=1.0.0",
+    "duckduckgo-search>=3.9.0",
+    "linkup-sdk>=0.2.0",
+
+    # Google GenAI (unified SDK; legacy google-generativeai is deprecated and
+    # text-embedding-004 was retired 2026-01-14. Embedder uses gemini-embedding-001.)
+    # agno 2.6 imports types (FileSearch) added around google-genai 1.40+;
+    # without this floor the agentic RAG agent fails to initialize at runtime.
+    "google-genai>=1.40.0",
+
+    # Data validation and configuration
+    "pydantic>=2.5.0",
+    "python-dotenv>=1.0.0",
+
+    # Console output
+    "rich>=13.0.0",
+
+    # Testing
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "jupyter>=1.0.0",
+    "jupyterlab>=4.0.0",
+    "black>=23.0.0",
+    "isort>=5.12.0",
+    "flake8>=6.0.0",
+    "mypy>=1.7.0",
+    "pre-commit>=3.5.0",
+    "ruff>=0.1.0",
+]
+
+research = [
+    "arxiv>=1.4.0",
+    "pymupdf>=1.23.0",
+    "python-docx>=1.1.0",
+    "azure-search-documents>=11.4.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/damaraju31/upsc-deep-research"
+Repository = "https://github.com/damaraju31/upsc-deep-research"
+"Bug Tracker" = "https://github.com/damaraju31/upsc-deep-research/issues"
+
+[project.scripts]
+upsc-platform = "upsc_platform.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-dir]
+"" = "src"
+
+[tool.black]
+line-length = 88
+target-version = ['py39']
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.eggs
+  | \.git
+  | \.hg
+  | \.mypy_cache
+  | \.tox
+  | \.venv
+  | _build
+  | buck-out
+  | build
+  | dist
+  | to_delete
+)/
+'''
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line_length = 88
+known_first_party = ["upsc_platform"]
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+ignore_missing_imports = true
+exclude = ["to_delete/"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = "-v --tb=short"
+asyncio_mode = "auto"
